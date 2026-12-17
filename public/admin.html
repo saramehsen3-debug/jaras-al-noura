@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1233">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم سارة — جرس آل نورة</title>
+<link rel="icon" href="/bell.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { -webkit-user-select: auto; user-select: auto; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 14px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .top .brand { padding: 16px 0 6px; justify-content: flex-start; }
+  .top .meta { color: var(--muted); font-size: 15px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .pill { background: var(--card); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
+  .pill b { color: var(--gold-2); }
+
+  .hero {
+    border-radius: 28px; padding: 22px; margin: 10px 0 14px; text-align: center;
+    background: var(--card); border: 1px solid var(--line); min-height: 170px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .hero .lbl { font-size: 18px; font-weight: 700; opacity: .9; }
+  .hero .big { font-size: clamp(40px, 9vw, 84px); font-weight: 800; line-height: 1.15; margin: 4px 0; }
+  .hero .small { font-size: 17px; opacity: .9; min-height: 22px; }
+  .hero.open { background: rgba(61, 220, 132, .12); border-color: rgba(61, 220, 132, .5); }
+  .hero.buzzed { animation: flash .35s ease-out; }
+  @keyframes flash { from { transform: scale(.97); filter: brightness(1.4); } to { transform: none; filter: none; } }
+  .timer { font-variant-numeric: tabular-nums; font-size: 22px; color: var(--gold-2); }
+
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .ctl {
+    border: 0; border-radius: 18px; padding: 18px 12px; font-size: 19px; font-weight: 800; cursor: pointer;
+    color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); transition: transform .08s, opacity .2s;
+  }
+  .ctl:active { transform: scale(.97); }
+  .ctl:disabled { opacity: .35; cursor: default; }
+  .ctl.open { background: #1f9d55; }
+  .ctl.reset { background: linear-gradient(180deg, #e8c27a, #c99a45); color: #2a1a00; }
+  .ctl.wrong { background: #c62828; }
+  .ctl.lock { background: #4a3f63; }
+  .ctl small { display: block; font-size: 13px; font-weight: 700; opacity: .85; margin-top: 3px; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .panel h2 { margin: 2px 0 10px; font-size: 18px; color: var(--gold-2); display: flex; justify-content: space-between; align-items: center; }
+  .panel h2 span { font-size: 14px; color: var(--muted); font-weight: 400; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th { color: var(--muted); font-weight: 700; text-align: right; padding: 6px 4px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .rank { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: rgba(255,255,255,.1); }
+  tr.first .rank { background: var(--gold); color: #2a1a00; }
+  .late { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); text-align: center; padding: 18px 0; }
+
+  .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tcard { border-radius: 18px; padding: 12px; position: relative; overflow: hidden; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+  .tcard .nm { font-size: 19px; font-weight: 800; }
+  .tcard .cnt { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .tcard .pl { font-size: 12px; opacity: .85; min-height: 16px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tcard .ex { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 9px; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: rgba(0,0,0,.25); color: inherit; }
+  .tcard.excluded { filter: grayscale(.85) brightness(.6); }
+  .tcard.excluded .ex { background: #fff; color: #2a1a00; filter: none; }
+  .tcard .badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.35); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
+
+  .foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .link-btn { background: var(--card); color: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font: inherit; cursor: pointer; }
+  .link-btn:active { transform: scale(.98); }
+  .q-ctl { display: inline-flex; align-items: center; gap: 6px; }
+  .q-ctl button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--cream); font-size: 18px; cursor: pointer; }
+
+  #login { max-width: 380px; margin: 12vh auto; text-align: center; padding: 0 16px; }
+  #login input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--cream); font: inherit; font-size: 18px; text-align: center; margin: 10px 0; }
+  #login .err { color: var(--bad); min-height: 22px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 70; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="conn" id="conn"><i></i><span>غير متصل</span></div>
+
+<div id="login" hidden>
+  <div class="brand"><img class="bell" src="/bell.svg" alt=""><h1>لوحة تحكم سارة</h1></div>
+  <p class="sub">أدخلي مفتاح التحكم</p>
+  <input id="keyIn" type="password" autocomplete="current-password">
+  <div class="err" id="keyErr"></div>
+  <button class="ctl reset" id="keyGo" style="width:100%">دخول</button>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <div class="brand"><img class="bell" src="/bell.svg" alt=""><h1>جرس آل نورة — التحكم</h1></div>
+    <div class="meta">
+      <span class="q-ctl"><button id="qMinus" aria-label="السؤال السابق">−</button><span class="pill">السؤال <b id="qNum">1</b></span><button id="qPlus" aria-label="السؤال التالي">+</button></span>
+      <span class="pill">المتصلون <b id="total">0</b></span>
+    </div>
+  </div>
+
+  <div class="hero" id="hero">
+    <div class="lbl" id="hLbl">الأزرار مقفلة</div>
+    <div class="big" id="hBig">جاهزون</div>
+    <div class="small" id="hSmall">اضغطي «فتح الأزرار» عندما تنتهين من قراءة السؤال</div>
+  </div>
+
+  <div class="controls">
+    <button class="ctl open" id="bOpen">فتح الأزرار<small>السماح للفرق بالضغط</small></button>
+    <button class="ctl wrong" id="bWrong">أخطأ الفريق<small>استبعاده وفتح الأزرار للبقية</small></button>
+    <button class="ctl reset" id="bReset">السؤال التالي<small>إعادة ضبط الأزرار وإلغاء الاستبعاد</small></button>
+    <button class="ctl lock" id="bLock">قفل الأزرار<small>إيقاف بدون فائز</small></button>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>ترتيب الضغطات <span id="orderNote"></span></h2>
+      <table>
+        <thead><tr><th>#</th><th>الفريق</th><th>زمن الاستجابة</th><th>الفارق</th></tr></thead>
+        <tbody id="order"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>الفرق <span>اضغطي «استبعاد» لإيقاف فريق مؤقتاً</span></h2>
+      <div class="tgrid" id="tgrid"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="link-btn" id="copyLink">📋 نسخ رابط المشاركين</button>
+    <button class="link-btn" id="clearEx">إلغاء كل الاستبعادات</button>
+    <button class="link-btn" id="sound">🔔 الصوت: يعمل</button>
+  </div>
+</div>
+
+<div class="offline-bar" id="offline">انقطع الاتصال — جارٍ إعادة الاتصال تلقائياً…</div>
+<div class="toast" id="toast"></div>
+
+<script src="/common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  let key = params.get('key') || sessionStorage.getItem('jaras_admin_key') || '';
+  let state = null, live = null, lastBuzzKey = '', soundOn = true, timerRAF = 0;
+  let openedLocal = 0, lastRound = -1;
+
+  async function api(action, body) {
+    const r = await fetch('/api/admin/' + action, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+      body: JSON.stringify(body || {}),
+    });
+    if (r.status === 403) { showLogin('المفتاح غير صحيح'); throw new Error('forbidden'); }
+    const j = await r.json();
+    if (j.state) { state = j.state; render(); }
+    return j;
+  }
+
+  function showLogin(err) {
+    $('app').hidden = true; $('login').hidden = false; $('keyErr').textContent = err || '';
+    $('keyIn').focus();
+  }
+  async function tryKey(k) {
+    key = k;
+    try {
+      const r = await fetch('/api/admin/check', { method: 'POST', headers: { 'X-Admin-Key': key, 'Content-Type': 'application/json' }, body: '{}' });
+      if (r.status !== 200) return showLogin(k ? 'المفتاح غير صحيح' : '');
+    } catch (_) { return showLogin('تعذر الاتصال بالخادم'); }
+    sessionStorage.setItem('jaras_admin_key', key);
+    if (params.has('key')) history.replaceState(null, '', '/admin'); // إخفاء المفتاح من شريط العنوان
+    $('login').hidden = true; $('app').hidden = false;
+    start();
+  }
+  $('keyGo').addEventListener('click', () => tryKey($('keyIn').value.trim()));
+  $('keyIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryKey($('keyIn').value.trim()); });
+
+  // بطاقات الفرق
+  const tgrid = $('tgrid');
+  TEAMS.forEach(t => {
+    const c = document.createElement('div');
+    c.className = 'tcard'; c.dataset.team = t.id;
+    c.style.background = t.color; c.style.color = t.ink;
+    c.innerHTML = '<div class="badge" hidden></div><div class="nm"></div><div class="cnt"></div><div class="pl"></div><button class="ex">استبعاد</button>';
+    c.querySelector('.nm').textContent = t.name;
+    c.querySelector('.ex').addEventListener('click', () => {
+      const on = !(state && state.excluded.includes(t.id));
+      api('exclude', { team: t.id, on });
+    });
+    tgrid.appendChild(c);
+  });
+
+  function start() {
+    live = Live({
+      url: () => '/events?role=admin&cid=admin&key=' + encodeURIComponent(key),
+      onState: (st) => { state = st; render(); },
+      onStatus: (on) => {
+        $('conn').classList.toggle('on', on);
+        $('conn').querySelector('span').textContent = on ? 'متصل' : 'غير متصل';
+        $('offline').classList.toggle('show', !on);
+      },
+    });
+  }
+
+  function fmt(ms) { return (ms / 1000).toFixed(3) + ' ث'; }
+
+  function render() {
+    if (!state) return;
+    $('qNum').textContent = state.question;
+    $('total').textContent = state.presence.total;
+
+    // البطاقة الرئيسية
+    const hero = $('hero');
+    hero.classList.remove('open', 'buzzed');
+    hero.style.background = ''; hero.style.color = ''; hero.style.borderColor = '';
+    if (state.round !== lastRound) {
+      lastRound = state.round;
+      if (state.status === 'open') openedLocal = performance.now() - (state.openElapsedMs || 0);
+    }
+    cancelAnimationFrame(timerRAF);
+    if (state.status === 'buzzed' && state.winner) {
+      const t = teamById(state.winner.team);
+      hero.style.background = t.color; hero.style.color = t.ink; hero.style.borderColor = 'transparent';
+      $('hLbl').textContent = 'الأسرع';
+      $('hBig').textContent = 'فريق ' + t.name;
+      $('hSmall').textContent = (state.winner.player ? (state.winner.player + ' — ') : '') + 'خلال ' + fmt(state.winner.ms);
+      const k = state.round + ':' + state.winner.team;
+      if (k !== lastBuzzKey) { lastBuzzKey = k; hero.classList.add('buzzed'); if (soundOn) Beep.buzz(); }
+    } else if (state.status === 'open') {
+      hero.classList.add('open');
+      $('hLbl').textContent = 'الأزرار مفتوحة';
+      $('hBig').textContent = 'بانتظار أول ضغطة…';
+      const tick = () => { $('hSmall').innerHTML = ''; const s = document.createElement('span'); s.className = 'timer'; s.textContent = ((performance.now() - openedLocal) / 1000).toFixed(1) + ' ث'; $('hSmall').appendChild(s); timerRAF = requestAnimationFrame(tick); };
+      tick();
+    } else {
+      $('hLbl').textContent = 'الأزرار مقفلة';
+      $('hBig').textContent = 'جاهزون';
+      $('hSmall').textContent = 'اضغطي «فتح الأزرار» عندما تنتهين من قراءة السؤال';
+    }
+
+    // الأزرار
+    $('bOpen').disabled = state.status === 'open';
+    $('bWrong').disabled = !(state.status === 'buzzed' && state.winner);
+    $('bLock').disabled = state.status !== 'open';
+    $('bOpen').firstChild.textContent = state.status === 'buzzed' ? 'إعادة فتح الأزرار' : 'فتح الأزرار';
+
+    // ترتيب الضغطات
+    const tb = $('order');
+    tb.textContent = '';
+    if (!state.buzzes.length) {
+      const tr = document.createElement('tr'); const td = document.createElement('td');
+      td.colSpan = 4; td.className = 'empty'; td.textContent = state.status === 'open' ? 'لا ضغطات بعد…' : 'لا توجد ضغطات في هذه الجولة';
+      tr.appendChild(td); tb.appendChild(tr);
+    }
+    state.buzzes.forEach((b, i) => {
+      const t = teamById(b.team);
+      const tr = document.createElement('tr'); if (i === 0) tr.className = 'first';
+      const td1 = document.createElement('td'); const r = document.createElement('span'); r.className = 'rank'; r.textContent = i + 1; td1.appendChild(r);
+      const td2 = document.createElement('td'); const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = t.color; chip.style.color = t.ink; chip.textContent = t.name; td2.appendChild(chip);
+      if (b.player) { const p = document.createElement('div'); p.className = 'late'; p.textContent = b.player; td2.appendChild(p); }
+      const td3 = document.createElement('td'); td3.className = 'num'; td3.textContent = fmt(b.ms);
+      const td4 = document.createElement('td'); td4.className = 'num'; td4.textContent = i === 0 ? '—' : ('+' + Math.round(b.behindMs) + ' مللي ث');
+      tr.append(td1, td2, td3, td4); tb.appendChild(tr);
+    });
+    $('orderNote').textContent = state.buzzes.length > 1 ? 'تُسجَّل الضغطات اللاحقة خلال ثانية ونصف للترتيب فقط' : '';
+
+    // الفرق
+    tgrid.querySelectorAll('.tcard').forEach(c => {
+      const id = c.dataset.team;
+      const n = state.presence.counts[id] || 0;
+      const ex = state.excluded.includes(id);
+      c.classList.toggle('excluded', ex);
+      c.querySelector('.cnt').textContent = n + ' / 4 متصل';
+      c.querySelector('.pl').textContent = (state.presence.players[id] || []).join('، ');
+      c.querySelector('.ex').textContent = ex ? 'إعادة الفريق' : 'استبعاد';
+      const badge = c.querySelector('.badge');
+      const pos = state.buzzes.findIndex(b => b.team === id);
+      badge.hidden = !(ex || pos >= 0);
+      badge.textContent = ex ? 'مستبعد' : ('#' + (pos + 1));
+    });
+  }
+
+  $('bOpen').addEventListener('click', () => { Beep.unlock(); api('open'); });
+  $('bReset').addEventListener('click', () => { Beep.unlock(); api('reset'); });
+  $('bLock').addEventListener('click', () => api('lock'));
+  $('bWrong').addEventListener('click', () => { Beep.unlock(); api('exclude-winner-reopen'); });
+  $('clearEx').addEventListener('click', () => api('clear-exclusions'));
+  $('qPlus').addEventListener('click', () => state && api('set-question', { question: state.question + 1 }));
+  $('qMinus').addEventListener('click', () => state && api('set-question', { question: state.question - 1 }));
+  $('sound').addEventListener('click', () => { soundOn = !soundOn; Beep.unlock(); $('sound').textContent = '🔔 الصوت: ' + (soundOn ? 'يعمل' : 'مغلق'); });
+  $('copyLink').addEventListener('click', async () => {
+    const link = location.origin + '/';
+    try { await navigator.clipboard.writeText(link); toast('تم نسخ الرابط: ' + link); }
+    catch (_) { prompt('رابط المشاركين:', link); }
+  });
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+  // اختصارات لوحة المفاتيح: مسافة = فتح، R = السؤال التالي، X = أخطأ الفريق
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || !state || $('app').hidden) return;
+    if (e.code === 'Space') { e.preventDefault(); if (state.status !== 'open') api('open'); }
+    else if (e.key === 'r' || e.key === 'R') api('reset');
+    else if (e.key === 'x' || e.key === 'X') { if (state.status === 'buzzed') api('exclude-winner-reopen'); }
+  });
+
+  // طلب خفيف كل 4 دقائق ما دامت لوحة سارة مفتوحة، حتى لا تنام الاستضافة المجانية أثناء المسابقة
+  setInterval(() => { fetch('/healthz', { cache: 'no-store' }).catch(() => {}); }, 4 * 60 * 1000);
+
+  if (key) tryKey(key); else showLogin('');
+})();
+</script>
+</body>
+</html>

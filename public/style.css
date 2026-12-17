@@ -1,0 +1,61 @@
+:root {
+  --bg1: #1d1233;
+  --bg2: #0f0a1d;
+  --gold: #e8c27a;
+  --gold-2: #f6dfa8;
+  --cream: #fff7e8;
+  --muted: #b9abd1;
+  --card: rgba(255, 255, 255, 0.06);
+  --line: rgba(232, 194, 122, 0.25);
+  --ok: #3ddc84;
+  --bad: #ff5a5f;
+  --radius: 22px;
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  color: var(--cream);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(232, 194, 122, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg2));
+  background-attachment: fixed;
+  min-height: 100dvh;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+}
+button { font-family: inherit; }
+.brand {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 18px 16px 6px;
+}
+.brand .bell { width: 34px; height: 34px; }
+.brand h1 {
+  margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0;
+  background: linear-gradient(180deg, var(--gold-2), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sub { text-align: center; color: var(--muted); font-size: 15px; margin: 0 0 14px; }
+.ornament {
+  height: 1px; margin: 6px auto 14px; width: min(320px, 70%);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.conn {
+  position: fixed; top: 10px; left: 10px; z-index: 50;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--muted);
+  background: rgba(0,0,0,0.35); padding: 5px 10px; border-radius: 999px;
+}
+.conn i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); display: inline-block; }
+.conn.on i { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.offline-bar {
+  position: fixed; inset: auto 0 0 0; z-index: 60;
+  background: #b3261e; color: #fff; text-align: center; padding: 12px; font-weight: 700;
+  transform: translateY(100%); transition: transform .25s, visibility .25s; visibility: hidden;
+}
+.offline-bar.show { transform: translateY(0); visibility: visible; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; font-weight: 700;
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }

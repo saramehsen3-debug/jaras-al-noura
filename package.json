@@ -1,0 +1,13 @@
+{
+  "name": "jaras-al-noura",
+  "version": "1.0.0",
+  "description": "جرس آل نورة — Game Show Buzzer للمسابقة العائلية",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

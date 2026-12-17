@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d1233">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>جرس آل نورة</title>
+<link rel="icon" href="/bell.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .screen { display: none; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* اختيار الفريق */
+  #join { padding: 0 16px 24px; }
+  .name-row { max-width: 460px; width: 100%; margin: 0 auto 14px; }
+  .name-row input {
+    width: 100%; padding: 14px 16px; border-radius: 16px; font: inherit; font-size: 17px;
+    background: var(--card); color: var(--cream); border: 1px solid var(--line); outline: none;
+    -webkit-user-select: text; user-select: text;
+  }
+  .name-row input::placeholder { color: var(--muted); }
+  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 460px; width: 100%; margin: 0 auto; }
+  .team-btn {
+    border: 0; border-radius: var(--radius); padding: 20px 10px; min-height: 92px;
+    font-size: 22px; font-weight: 800; cursor: pointer; position: relative;
+    box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 -4px 0 rgba(0,0,0,.18);
+    transition: transform .1s;
+  }
+  .team-btn:active { transform: scale(.97); }
+  .team-btn small { display: block; font-size: 13px; font-weight: 700; opacity: .85; margin-top: 4px; }
+  .team-btn.wide { grid-column: 1 / -1; }
+
+  /* الجرس */
+  #play { align-items: center; padding: 0 16px; }
+  .team-head { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .team-head .chip { font-size: 18px; }
+  .change { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 14px; cursor: pointer; padding: 8px; }
+  .status { font-size: 20px; font-weight: 700; text-align: center; min-height: 30px; margin: 14px 0 6px; color: var(--gold-2); }
+  .qnum { color: var(--muted); font-size: 14px; }
+  .buzz-wrap { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 10px 0 30px; }
+  .buzz {
+    --c: #e53935; --ink: #fff;
+    width: min(78vw, 58dvh, 380px); aspect-ratio: 1; border-radius: 50%; border: 0;
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 70%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+    color: var(--ink); font-size: clamp(34px, 11vw, 56px); font-weight: 800;
+    box-shadow: 0 14px 0 color-mix(in srgb, var(--c) 55%, #000), 0 24px 50px rgba(0,0,0,.55), 0 0 0 10px rgba(255,255,255,.06);
+    cursor: pointer; transition: transform .06s, filter .2s, box-shadow .06s;
+    touch-action: none;
+  }
+  .buzz.open { animation: pulse 1.1s ease-in-out infinite; }
+  .buzz.pressed { transform: translateY(10px); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 55%, #000), 0 10px 30px rgba(0,0,0,.5); }
+  .buzz.disabled { filter: grayscale(.75) brightness(.55); cursor: default; animation: none; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 14px 0 color-mix(in srgb, var(--c) 55%, #000), 0 24px 50px rgba(0,0,0,.55), 0 0 0 10px rgba(255,255,255,.08); }
+    50% { box-shadow: 0 14px 0 color-mix(in srgb, var(--c) 55%, #000), 0 24px 50px rgba(0,0,0,.55), 0 0 0 26px color-mix(in srgb, var(--c) 35%, transparent); } }
+
+  /* إعلان الفريق الأسرع */
+  .winner {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  .winner.show { display: flex; animation: pop .25s ease-out; }
+  .winner .lbl { font-size: 22px; font-weight: 700; opacity: .9; }
+  .winner .nm { font-size: clamp(48px, 16vw, 96px); font-weight: 800; line-height: 1.15; margin: 6px 0; }
+  .winner .who { font-size: 18px; opacity: .9; min-height: 24px; }
+  .winner .me { margin-top: 18px; font-size: 24px; font-weight: 800; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,.2); display: none; }
+  .winner .wait { margin-top: 26px; font-size: 15px; opacity: .8; }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="conn" id="conn"><i></i><span>غير متصل</span></div>
+
+<!-- اختيار الفريق -->
+<section class="screen" id="join">
+  <div class="brand">
+    <img class="bell" src="/bell.svg" alt="">
+    <h1>جرس آل نورة</h1>
+  </div>
+  <div class="ornament"></div>
+  <p class="sub">اكتب اسمك (اختياري) ثم اختر فريقك</p>
+  <div class="name-row"><input id="name" maxlength="24" placeholder="اسمك" autocomplete="off"></div>
+  <div class="teams" id="teams"></div>
+</section>
+
+<!-- الجرس -->
+<section class="screen" id="play">
+  <div class="brand"><img class="bell" src="/bell.svg" alt=""><h1>جرس آل نورة</h1></div>
+  <div class="team-head">
+    <span class="chip" id="myTeam"></span>
+    <button class="change" id="change">تغيير الفريق</button>
+  </div>
+  <div class="status" id="status">جارٍ الاتصال…</div>
+  <div class="qnum" id="qnum"></div>
+  <div class="buzz-wrap">
+    <button class="buzz disabled" id="buzz" aria-label="الجرس">انتظر</button>
+  </div>
+</section>
+
+<div class="winner" id="winner">
+  <div class="lbl">الأسرع</div>
+  <div class="nm" id="wName"></div>
+  <div class="who" id="wWho"></div>
+  <div class="me" id="wMe">فريقك الأسرع! 🎉</div>
+  <div class="wait">بانتظار سارة للسؤال التالي…</div>
+</div>
+
+<div class="offline-bar" id="offline">انقطع الاتصال — جارٍ إعادة الاتصال تلقائياً…</div>
+
+<script src="/common.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const cid = uid();
+  let me = { team: '', name: '' };
+  try { me = JSON.parse(localStorage.getItem('jaras_me') || '{}'); } catch (_) {}
+  if (!teamById(me.team)) me.team = '';
+  me.name = me.name || '';
+
+  let state = null;
+  let live = null;
+  let pressedRound = -1;   // آخر جولة ضغطنا فيها
+  let lastWinnerKey = '';
+  let wakeLock = null;
+
+  // ----- شاشة اختيار الفريق -----
+  const grid = $('teams');
+  TEAMS.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'team-btn' + (i === TEAMS.length - 1 ? ' wide' : '');
+    b.style.background = t.color; b.style.color = t.ink;
+    b.dataset.team = t.id;
+    b.innerHTML = '<span></span><small></small>';
+    b.firstChild.textContent = 'فريق ' + t.name;
+    b.addEventListener('click', () => choose(t.id));
+    grid.appendChild(b);
+  });
+  $('name').value = me.name;
+
+  function choose(team) {
+    Beep.unlock();
+    me.team = team;
+    me.name = $('name').value.replace(/[<>]/g, '').trim().slice(0, 24);
+    try { localStorage.setItem('jaras_me', JSON.stringify(me)); } catch (_) {}
+    showPlay();
+  }
+
+  $('change').addEventListener('click', () => {
+    me.team = '';
+    try { localStorage.setItem('jaras_me', JSON.stringify(me)); } catch (_) {}
+    showJoin();
+  });
+
+  function showJoin() {
+    $('join').classList.add('active'); $('play').classList.remove('active');
+    $('winner').classList.remove('show');
+    startLive();
+  }
+
+  function showPlay() {
+    const t = teamById(me.team);
+    $('join').classList.remove('active'); $('play').classList.add('active');
+    const chip = $('myTeam');
+    chip.textContent = 'فريق ' + t.name;
+    chip.style.background = t.color; chip.style.color = t.ink;
+    const btn = $('buzz');
+    btn.style.setProperty('--c', t.color); btn.style.setProperty('--ink', t.ink);
+    document.querySelector('meta[name=theme-color]').content = t.color;
+    requestWake();
+    startLive();
+  }
+
+  function startLive() {
+    const url = () => '/events?role=player&cid=' + encodeURIComponent(cid) +
+      '&team=' + encodeURIComponent(me.team || '') + '&name=' + encodeURIComponent(me.name || '');
+    if (live) { live.reconnect(); return; }
+    live = Live({
+      url,
+      onState: (st) => { state = st; render(); },
+      onStatus: (on) => {
+        $('conn').classList.toggle('on', on);
+        $('conn').querySelector('span').textContent = on ? 'متصل' : 'غير متصل';
+        $('offline').classList.toggle('show', !on);
+        render();
+      },
+    });
+  }
+
+  // ----- العرض -----
+  function render() {
+    // عدد المتصلين على أزرار الاختيار
+    if (state && state.presence) {
+      grid.querySelectorAll('.team-btn').forEach(b => {
+        const n = state.presence.counts[b.dataset.team] || 0;
+        b.querySelector('small').textContent = n ? (n + ' متصل') : 'لا أحد بعد';
+      });
+    }
+    if (!me.team || !state) return;
+    const btn = $('buzz');
+    const status = $('status');
+    const connected = live && live.isConnected();
+    const excluded = state.excluded.includes(me.team);
+    $('qnum').textContent = 'السؤال ' + state.question;
+
+    btn.classList.remove('open', 'pressed');
+    let canPress = false;
+    if (!connected) {
+      status.textContent = 'جارٍ إعادة الاتصال…'; btn.textContent = '…'; btn.classList.add('disabled');
+    } else if (excluded) {
+      status.textContent = 'فريقك مستبعد مؤقتاً من هذا السؤال'; btn.textContent = 'مستبعد'; btn.classList.add('disabled');
+    } else if (state.status === 'open' && pressedRound !== state.round) {
+      status.textContent = 'الأزرار مفتوحة!'; btn.textContent = 'اضغط!'; btn.classList.remove('disabled'); btn.classList.add('open');
+      canPress = true;
+    } else if (state.status === 'open') {
+      status.textContent = 'تم إرسال ضغطتك…'; btn.textContent = '✓'; btn.classList.add('disabled', 'pressed');
+    } else if (state.status === 'buzzed') {
+      status.textContent = 'تم القفل'; btn.textContent = 'مقفل'; btn.classList.add('disabled');
+    } else {
+      status.textContent = 'انتظر حتى تفتح سارة الأزرار'; btn.textContent = 'انتظر'; btn.classList.add('disabled');
+    }
+    btn.dataset.can = canPress ? '1' : '';
+
+    // إعلان الأسرع
+    const w = $('winner');
+    if (state.status === 'buzzed' && state.winner) {
+      const t = teamById(state.winner.team);
+      const key = state.round + ':' + state.winner.team;
+      w.style.background = t.color; w.style.color = t.ink;
+      $('wName').textContent = 'فريق ' + t.name;
+      $('wWho').textContent = state.winner.player ? ('ضغط: ' + state.winner.player) : '';
+      const mine = state.winner.team === me.team;
+      $('wMe').style.display = mine ? 'inline-block' : 'none';
+      if (key !== lastWinnerKey) {
+        lastWinnerKey = key;
+        if (mine) { Beep.win(); vibrate([80, 40, 80, 40, 200]); } else { Beep.buzz(); vibrate(60); }
+      }
+      w.classList.add('show');
+    } else {
+      w.classList.remove('show');
+    }
+  }
+
+  function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} }
+
+  // ----- الضغط -----
+  function press(e) {
+    e.preventDefault();
+    Beep.unlock();
+    const btn = $('buzz');
+    if (!btn.dataset.can || !state) return;
+    const round = state.round;
+    pressedRound = round;
+    btn.dataset.can = '';
+    btn.classList.remove('open'); btn.classList.add('pressed', 'disabled');
+    vibrate(30);
+    fetch('/api/buzz', {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ team: me.team, name: me.name, round, cid }),
+    }).then(r => r.json()).then(r => {
+      if (!r.ok && state && state.round === round && state.status === 'open') {
+        // لم تُحتسب (مثلاً فُتحت جولة جديدة): اسمح بالمحاولة من جديد
+        pressedRound = -1;
+      }
+      render();
+    }).catch(() => { if (state && state.round === round) pressedRound = -1; render(); });
+    setTimeout(render, 30);
+  }
+  $('buzz').addEventListener('pointerdown', press);
+  $('buzz').addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // إبقاء الشاشة مضاءة أثناء المسابقة
+  async function requestWake() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (_) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me.team) requestWake(); });
+
+  if (me.team) showPlay(); else showJoin();
+})();
+</script>
+</body>
+</html>
