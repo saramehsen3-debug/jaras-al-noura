@@ -300,7 +300,7 @@ server.requestTimeout = 0; // لا نقطع اتصالات البث الطويل
 server.listen(PORT, () => {
   console.log('🔔 جرس آل نورة يعمل على المنفذ ' + PORT);
   console.log('   رابط المشاركين:  /');
-  console.log('   رابط سارة:       /admin?key=' + ADMIN_KEY);
+  console.log('   رابط سارة:       /admin?key=(كلمة ADMIN_KEY)');
 });
 
 module.exports = { server, TEAMS };
